@@ -3,7 +3,7 @@
 
 module.exports = function handler(req, res) {
   var origin = req.headers.origin || '';
-  if (origin === 'https://villamawar.vercel.app' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+  if (origin === 'https://villa-mawar.vercel.app' || origin === 'https://villamawar.vercel.app' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
