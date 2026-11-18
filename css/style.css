@@ -652,6 +652,56 @@ canvas {
   touch-action: manipulation;
 }
 
+.cipher-card {
+  width: 100%;
+  max-width: 420px;
+  align-self: center;
+  background: #e6d2a2;
+  color: #3c2718;
+  border: 2px solid #1c140e;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 3px #e6d2a2, inset 0 0 0 5px #b89348, 0 4px 12px rgba(0, 0, 0, 0.45);
+  padding: 14px 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cipher-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c2329;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cipher-card-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #9e2a31;
+  color: #f6e096;
+  border: 1px solid #5c1419;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.cipher-card-nums {
+  font-family: var(--f-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #3c2718;
+  word-spacing: 6px;
+  letter-spacing: 0.02em;
+}
+
 .formula-box {
   background: rgba(20, 16, 28, 0.7);
   border: 1px solid var(--line);

@@ -395,6 +395,9 @@
     EVD.B6 = [cData.memoClueTitle, cData.memoClueDesc];
     EVD.B7 = [cData.shoeClueTitle, cData.shoeClueDesc];
     EVD.B8 = [cData.suspectClueTitle, cData.suspectClueDesc];
+    if (PUZ && PUZ.p2 && EVD.B10) {
+      EVD.B10[1] = 'Kartu sandi fungsi komposisi tersembunyi di gudang: ' + PUZ.p2.rule + '.';
+    }
   }
 
   /* ---------- state ---------- */
@@ -457,7 +460,7 @@
       id: 'ach_sandi1',
       icon: '🧮',
       title: 'Ahli Invers Linear',
-      desc: 'Memecahkan Sandi 1: Fungsi Invers f⁻¹(y) = (y + 1) / 5.',
+      desc: 'Memecahkan Sandi 1 menggunakan Fungsi Invers f⁻¹(y) = (y − b) / a.',
       cat: 'Kriptografi'
     },
     ach_calc: {
@@ -478,7 +481,7 @@
       id: 'ach_sandi2',
       icon: '🔐',
       title: 'Pakar Komposisi',
-      desc: 'Memecahkan Sandi 2: Invers Komposisi (g∘f)⁻¹(y) = (y + 5) / 10.',
+      desc: 'Memecahkan Sandi 2 menggunakan Komposisi (g∘f)(x) = g(f(x)) dan Inversnya.',
       cat: 'Kriptografi'
     },
     ach_win: {
@@ -993,8 +996,19 @@
     var h = document.createElement('h2');
     h.textContent = P.title;
     c.appendChild(h);
-    var im = document.createElement('img'); im.className = 'cardimg'; im.src = ASSETS[P.img]; im.alt = 'Kartu sandi matematika';
-    c.appendChild(im);
+    var card = document.createElement('div');
+    card.className = 'cipher-card';
+    card.innerHTML =
+      '<div class="cipher-card-head">' +
+      '  <span class="cipher-card-seal">' + (id === 'p2' ? '🌹 🌹' : '🌹') + '</span>' +
+      '  <span>' + (id === 'p2' ? 'Kartu Bunga Dua Kelopak' : 'Kartu Sandi Mawar') + '</span>' +
+      '</div>' +
+      '<div class="cipher-card-nums">' + P.cipher.join(' ') + '</div>';
+    c.appendChild(card);
+
+    var generalFormula = id === 'p2'
+      ? 'Bentuk Umum: <b>(g ∘ f)(x) = g(f(x))</b> → Invers Komposisi: <b>(g ∘ f)⁻¹(y) = f⁻¹(g⁻¹(y))</b>'
+      : 'Bentuk Umum: <b>f(x) = ax + b</b> → Rumus Invers: <b>f⁻¹(y) = (y − b) / a</b>';
 
     var p = document.createElement('div'); p.className = 'formula-box';
     p.innerHTML =
@@ -1002,6 +1016,7 @@
       '  <span class="formula-item">Fungsi Enkripsi (Kunci): <b class="f-code">' + P.rule + '</b></span>' +
       '  <span class="formula-item">Fungsi Dekripsi (Invers): <b class="f-code highlight">' + P.invRule + '</b></span>' +
       '</div>' +
+      '<div class="formula-sub">' + generalFormula + '</div>' +
       '<div class="formula-sub">Gunakan fungsi invers untuk mendeskripsikan <b>cipherteks (y)</b> menjadi <b>plainteks (x)</b>, lalu susun pesannya!</div>';
     c.appendChild(p);
 
@@ -1451,9 +1466,13 @@
       });
     }
 
-    // Catatan Sandi Matematika
+    // Catatan Sandi Matematika (sinkron dengan varian acak sesi ini + rumus umum)
+    var p1Note = (PUZ && PUZ.p1) ? (PUZ.p1.rule + '  →  <b>' + PUZ.p1.invRule + '</b>') : 'f(x) = ax + b  →  <b>f⁻¹(y) = (y − b) / a</b>';
+    var p2Note = (S && (S.f.p1 || (S.ev && S.ev.B10)) && PUZ && PUZ.p2)
+      ? (PUZ.p2.rule + '  →  <b>' + PUZ.p2.invRule + '</b>')
+      : 'Umum: <b>(g∘f)(x) = g(f(x))</b> → <b>(g∘f)⁻¹(y) = f⁻¹(g⁻¹(y))</b> (rumus soal terbuka di Bab 2)';
     var sm = document.createElement('div'); sm.className = 'ev';
-    sm.innerHTML = '<img class="th" src="' + (ASSETS.p_surat_basuki || ASSETS.p_surat_surya || ASSETS.p_surat_arga) + '" alt=""><div class="bd"><b>Ringkasan Rumus Sandi Mawar</b><span><b>Sandi 1 (Fungsi Invers):</b> y = 5x − 1  →  <b>x = (y + 1) / 5</b></span><span><b>Sandi 2 (Fungsi Komposisi):</b> y = 10x − 5  →  <b>x = (y + 5) / 10</b></span></div>';
+    sm.innerHTML = '<img class="th" src="' + (ASSETS.p_surat_basuki || ASSETS.p_surat_surya || ASSETS.p_surat_arga) + '" alt=""><div class="bd"><b>Ringkasan Rumus Sandi Mawar</b><span><b>Sandi 1 (Fungsi Invers · f⁻¹(y) = (y − b) / a):</b> ' + p1Note + '</span><span><b>Sandi 2 (Fungsi Komposisi · (g∘f)(x) = g(f(x))):</b> ' + p2Note + '</span></div>';
     l.appendChild(sm);
 
     c.appendChild(l);
@@ -1471,6 +1490,10 @@
   $('bHelp').addEventListener('click', function () {
     if (!$('mHelp').hidden) { $('mHelp').hidden = true; return; }
     var c = $('helpCard');
+    var p1Sesi = (PUZ && PUZ.p1) ? ('• <b>Rumus Sesi Ini:</b> ' + PUZ.p1.rule + ' → <b>' + PUZ.p1.invRule + '</b><br>') : '';
+    var p2Sesi = (S && (S.f.p1 || (S.ev && S.ev.B10)) && PUZ && PUZ.p2)
+      ? ('• <b>Rumus Sesi Ini:</b> ' + PUZ.p2.rule + ' → <b>' + PUZ.p2.invRule + '</b><br>')
+      : '';
     c.innerHTML = '<h2>Panduan Materi: Kriptografi & Komposisi Fungsi</h2>' +
       '<div class="list">' +
       '<p><b>1. Tabel Kuantifikasi Huruf (Acuan Konversi):</b><br>' +
@@ -1478,15 +1501,14 @@
       '• Huruf Kecil (a–z) = Angka negatif <b>−1 s/d −26</b> (a=−1, b=−2, ..., z=−26)<br>' +
       '• Spasi antarkata = Angka <b>0</b></p>' +
       '<p><b>2. Sandi 1: Enkripsi Linear & Fungsi Dekripsi/Invers f⁻¹(y):</b><br>' +
-      '• Fungsi Enkripsi (Kunci): y = f(x) = 5x − 1<br>' +
-      '• Fungsi Dekripsi (Invers): <b>x = (y + 1) / 5</b><br>' +
-      '• <i>Contoh:</i> Cipherteks 79 → x = (79 + 1)/5 = 16 (Plainteks: Huruf P kapital).</p>' +
+      '• Rumus Umum: Jika enkripsi <b>f(x) = ax + b</b>, maka dekripsinya <b>f⁻¹(y) = (y − b) / a</b><br>' +
+      p1Sesi +
+      '• <i>Contoh:</i> Jika f(x) = 5x − 1 maka x = (y + 1) / 5. Cipherteks 79 → x = (79 + 1)/5 = 16 (Huruf P kapital).</p>' +
       '<p><b>3. Sandi 2: Enkripsi Ganda (Komposisi Fungsi) & Invers (g∘f)⁻¹(y):</b><br>' +
-      '• <i>Konsep:</i> Agar tingkat keamanan pesan berlipat ganda, enkripsi menggunakan komposisi fungsi.<br>' +
-      '• Fungsi 1: f(x) = 5x − 1, Fungsi 2: g(x) = 2x − 3<br>' +
-      '• Komposisi: (g∘f)(x) = 2(5x − 1) − 3 = 10x − 5<br>' +
-      '• Fungsi Dekripsi (Invers Komposisi): <b>x = (y + 5) / 10</b><br>' +
-      '• <i>Contoh:</i> Cipherteks 95 → x = (95 + 5)/10 = 10 (Plainteks: Huruf J kapital).</p>' +
+      '• Rumus Komposisi (Enkripsi): <b>(g∘f)(x) = g(f(x))</b><br>' +
+      '• Rumus Invers Komposisi (Dekripsi): <b>(g∘f)⁻¹(y) = f⁻¹(g⁻¹(y))</b><br>' +
+      p2Sesi +
+      '• <i>Contoh:</i> f(x) = 5x − 1 dan g(x) = 2x − 3 → (g∘f)(x) = 10x − 5 → x = (y + 5) / 10. Cipherteks 95 → x = (95 + 5)/10 = 10 (Huruf J kapital).</p>' +
       '<p><b>4. Tips & Catatan:</b><br>' +
       '• Menu <b>Kalkulator sandi</b> dilindungi password agar pemain terlatih menghitung mandiri secara manual.<br>' +
       '• Anda bisa mengetik angka <b>x</b> atau langsung mengetik <b>hurufnya</b> pada kotak teka-teki!</p>' +
@@ -1526,6 +1548,8 @@
       day: 'numeric', month: 'long', year: 'numeric'
     });
 
+    var certInv1 = (PUZ && PUZ.p1) ? PUZ.p1.invRule : 'f⁻¹(y) = (y − b) / a';
+    var certInv2 = (PUZ && PUZ.p2) ? PUZ.p2.invRule : '(g∘f)⁻¹(y) = f⁻¹(g⁻¹(y))';
     c.innerHTML =
       '<div class="cert-header">' +
       '  <span class="cert-inst">Republik Indonesia · Biro Penyelidikan Kriptografi Khusus</span>' +
@@ -1538,7 +1562,7 @@
       '  <input type="text" id="certStudentName" class="cert-name-input" value="Detektif Siswa" maxlength="42" placeholder="Ketik Nama Anda Di Sini...">' +
       '  <div class="cert-name-tip">💡 Klik nama di atas untuk mengetik nama Anda sendiri sebelum mencetak atau screenshot</div>' +
       '  <div class="cert-citation">' +
-      '    Telah berhasil menyelesaikan seluruh rangkaian penyelidikan kasus kriminal di <b>Villa Mawar</b> dengan keunggulan deduksi logika serta penguasaan Kriptografi Matematika tingkat lanjut: <b>Fungsi Invers Linear</b> <code>f⁻¹(y) = (y+1)/5</code> dan <b>Komposisi Fungsi</b> <code>(g∘f)⁻¹(y) = (y+5)/10</code>, serta sukses menangkap pelaku sebenarnya: <b>' + culpritName + '</b>.' +
+      '    Telah berhasil menyelesaikan seluruh rangkaian penyelidikan kasus kriminal di <b>Villa Mawar</b> dengan keunggulan deduksi logika serta penguasaan Kriptografi Matematika tingkat lanjut: <b>Fungsi Invers Linear</b> <code>' + certInv1 + '</code> dan <b>Komposisi Fungsi</b> <code>' + certInv2 + '</code>, serta sukses menangkap pelaku sebenarnya: <b>' + culpritName + '</b>.' +
       '  </div>' +
       '  <div class="cert-award-title-box">' +
       '    <div class="cert-award-kicker">Predikat Kelulusan & Gelar Kehormatan:</div>' +
